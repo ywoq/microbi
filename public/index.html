@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Harangvész</title>
+<meta name="claude:search" content="Harangvész, a Hungarian dark fantasy action RPG played in the browser with mouse and keyboard. You pick one of three heroes and a difficulty, fight through a drowned moonlit abbey in a marsh, break three bronze chains, collect gear and face a boss with a cracked bell for a head. Isometric 3D hack and slash dungeon crawler with Hungarian subtitles and voice.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="view"></canvas><canvas id="over"></canvas>
+<section class="screen" id="load"><h1>Harangvész</h1><div class="lb"><i id="lbar"></i></div><p id="ltxt">Betöltés</p></section>
+<section class="screen" id="main" hidden><div class="mcol" data-ui><h1>Harangvész</h1><p class="lead">Száz éve elsüllyedt egy harang. Ma éjjel újra megszólalt.</p><button class="big" data-a="new">Új kaland</button><button data-a="settings">Beállítások</button><button data-a="help">Irányítás</button><button data-a="full">Teljes képernyő</button><label class="nm">Hősöd neve<input id="name" maxlength="18" autocomplete="off" spellcheck="false"></label></div><p class="ded">Szeretettel készült neki: <b id="ded">Microbi</b></p></section>
+<section class="screen" id="hero" hidden><h2>Ki száll szembe a haranggal?</h2><div id="hinfo" data-ui></div><div class="foot" data-ui><button data-a="back">Vissza</button><div id="heroes"></div><button class="big" data-a="todiff">Tovább</button></div></section>
+<section class="screen" id="diff" hidden><div class="dcol" data-ui><h2>Milyen mély legyen az éjszaka?</h2><div id="dl"></div><div id="levels" hidden></div><div class="btns"><button data-a="back">Vissza</button><button class="big" data-a="start">Indulás</button></div></div></section>
+<section class="screen" id="dead" hidden><div class="ccol" data-ui><h2>Elnyelt a láp</h2><p id="dtxt"></p><div class="btns" id="dbtn"></div></div></section>
+<section class="screen" id="win" hidden><div class="ccol" data-ui><h2>Elnémult a harang</h2><p class="lead">Ez a történet neked készült, <b id="wname"></b>. Szeretettel, a testvéredtől.</p><dl id="wst"></dl><p id="wbest"></p><div class="btns" id="wbtn"></div></div></section>
+<div id="hud" hidden>
+ <div id="obj"></div><canvas id="map" width="220" height="220"></canvas>
+ <div id="boss" hidden><b>A Harangozó</b><div><i></i><u></u><u></u></div></div>
+ <div id="banner"></div><div id="toasts"></div>
+ <div id="dock" data-ui><div class="ves" id="hp"></div><div class="mid"><button id="pts" data-a="skills" hidden></button><div id="bar"></div><div class="xpr"><span id="lvl">1</span><div id="xp"><i></i></div><div id="ev" title="Kitérés (szóköz)"></div></div></div><div class="ves" id="rs"></div></div>
+ <div id="side" data-ui><button id="bagb" data-a="bag">Táska <kbd>I</kbd></button><button data-a="skills">Képességek <kbd>K</kbd></button></div>
+</div>
+<div id="veil" hidden></div>
+<aside class="panel" id="bag" data-ui hidden><header><h3>Felszerelés</h3><button data-a="close" aria-label="Bezárás">Bezár</button></header><div id="eqs"></div><dl id="stats"></dl><div id="grid"></div></aside>
+<aside class="panel" id="skills" data-ui hidden><header><h3>Képességek</h3><button data-a="close">Bezár</button></header><div id="skl"></div></aside>
+<aside class="panel mid2" id="pause" data-ui hidden><h3>Szünet</h3><button class="big" data-a="resume">Folytatás</button><button data-a="settings">Beállítások</button><button data-a="help">Irányítás</button><button data-a="full">Teljes képernyő</button><button data-a="menu">Kilépés a főmenübe</button></aside>
+<aside class="panel mid2" id="settings" data-ui hidden><h3>Beállítások</h3><div id="setb"></div><button data-a="close">Kész</button></aside>
+<aside class="panel mid2" id="help" data-ui hidden><h3>Irányítás</h3><dl class="keys"><div><dt>Bal gomb</dt><dd>Mozgás, támadás, tárgy felvétele. Tartsd nyomva a folyamatos mozgáshoz.</dd></div><div><dt>Jobb gomb</dt><dd>Fő képesség</dd></div><div><dt>1 2 3 4</dt><dd>Képességek, a 4-es a végső</dd></div><div><dt>Szóköz</dt><dd>Kitérés a kurzor felé, közben nem sebződsz</dd></div><div><dt>Q</dt><dd>Gyógyital</dd></div><div><dt>Shift</dt><dd>Támadás helyben állva</dd></div><div><dt>I, K, M</dt><dd>Táska, képességek, térkép nagyítása</dd></div><div><dt>R</dt><dd>Kameratávolság váltása</dd></div><div><dt>Esc</dt><dd>Szünet</dd></div></dl><button data-a="close">Értem</button></aside>
+<div id="sub" hidden></div><div id="tip" hidden></div>
+<!--start--><script>if(location.protocol==='file:')document.getElementById('ltxt').textContent='Ez a fejlesztői forrás, közvetlenül megnyitva nem indul el. A játékhoz a Harangvesz.html fájlt nyisd meg, a csomag főmappájából.'</script>
+<script type="module" src="js/main.js"></script><!--end-->
+</body></html>
