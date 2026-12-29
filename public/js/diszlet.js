@@ -20,9 +20,6 @@ export const HOS={value:new T.Vector3(0,-99,0)};
 export const FADE_P='uniform vec3 uHos;',FADE=`{vec3 hv=(viewMatrix*vec4(uHos,1.)).xyz,fp=-vViewPosition;float hl=length(hv);vec3 hd=hv/hl;float tt=dot(fp,hd);if(tt<hl-1.1){float r=length(fp-hd*tt),k=smoothstep(.75,1.75,r/(tt/hl+.12));if(k<1.){vec2 q=floor(mod(gl_FragCoord.xy,4.));float by=fract(dot(q,vec2(.5,.25))+dot(floor(q*.5),vec2(.125,.0625))+.03);if(k*.86+.1<by)discard;}}}`;
 const NOISE=`float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-/** Könnyített árnyalók az alacsony fokozathoz */
-const LISTA=new Set();let LITE=false;export const konnyu=v=>{if(LITE===v)return;LITE=v;for(const m of LISTA){m.defines=m.defines||{};if(v)m.defines.LITE=1;else delete m.defines.LITE;m.needsUpdate=true}};
-export const jegyez=m=>{LISTA.add(m);m.addEventListener('dispose',()=>LISTA.delete(m));if(LITE)(m.defines=m.defines||{}).LITE=1;return m};
 /** Kopott felület. tri: háromirányú vetítés (nem kell textúrakoordináta), moha: 0–1 */
 export function felulet(n,{tri=true,s=.4,moha=.8,fem=0,erdes=.88,szin=0xffffff,ero=1,dom=1,fade=true}={}){
   const m=new T.MeshStandardMaterial({vertexColors:true,color:szin,roughness:erdes,metalness:fem,side:fade||!tri?T.DoubleSide:T.FrontSide});if(!tri){m.map=kep(n);m.normalMap=kep(n+'_n',false);m.normalScale.setScalar(dom)}
@@ -38,33 +35,21 @@ vec3 sc=vec3(length(iMx[0].xyz),length(iMx[1].xyz),length(iMx[2].xyz));vLP=posit
 #ifdef USE_MAP
 vec4 sd=texture2D(map,vMapUv);
 #else
-#ifdef LITE
-vec3 tw=abs(vLN);tw=step(tw.yzx,tw)*step(tw.zxy,tw);vec2 tu=tw.x>.5?vLP.zy:tw.y>.5?vLP.xz:vLP.xy;vec4 sd=texture2D(tA,tu*${s.toFixed(3)});
-#else
 vec3 tw=pow(abs(normalize(vLN)),vec3(5.));tw/=tw.x+tw.y+tw.z;vec4 sd=texture2D(tA,vLP.zy*${s.toFixed(3)})*tw.x+texture2D(tA,vLP.xz*${s.toFixed(3)})*tw.y+texture2D(tA,vLP.xy*${s.toFixed(3)})*tw.z;
 #endif
-#endif
 sd.rgb*=${ero.toFixed(2)};
-#ifdef LITE
-float mn=n3(vWP*2.);
-#else
 float mn=n3(vWP*1.1)*.55+n3(vWP*3.7)*.3+n3(vWP*11.)*.15;
-#endif
 float up=normalize(vWN).y;
 gMo=smoothstep(.62,.86,up*.42+mn*.72+smoothstep(.9,0.,vWP.y)*.16)*${moha.toFixed(2)};if(gMo>.01){
-#ifdef LITE
-float mt=.5;
-#else
 float mt=n3(vWP*23.)*.6+n3(vWP*47.)*.4;
-#endif
 sd.rgb=mix(sd.rgb,mix(vec3(.02,.028,.01),vec3(.115,.135,.045),mt)*(.7+up*.4),gMo);}sd.rgb*=mix(.5,1.,smoothstep(-.1,.75,vWP.y+mn*.3));diffuseColor*=sd;`)
      .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(roughness*(.82+.3*sd.g*2.),1.,gMo);roughnessFactor=mix(roughnessFactor*.62,roughnessFactor,smoothstep(-.1,.6,vWP.y));`).replace('#include <metalnessmap_fragment>',fem?`float metalnessFactor=metalness*(1.-gMo)*smoothstep(.55,.15,(sd.r-sd.b)/max(sd.r,.02)*${fem>.8?'.5':'1.'});`:'float metalnessFactor=0.;')
      .replace('#include <normal_fragment_maps>',`#ifdef USE_NORMALMAP_TANGENTSPACE
 #include <normal_fragment_maps>
-#elif !defined(LITE)
+#else
 {vec3 nx=texture2D(tN,vLP.zy*${s.toFixed(3)}).xyz*2.-1.,ny=texture2D(tN,vLP.xz*${s.toFixed(3)}).xyz*2.-1.,nz=texture2D(tN,vLP.xy*${s.toFixed(3)}).xyz*2.-1.;vec3 ln=normalize(vLN)+(vec3(0.,nx.y,nx.x)*tw.x+vec3(ny.x,0.,ny.y)*tw.y+vec3(nz.x,nz.y,0.)*tw.z)*${dom.toFixed(2)}*(1.-gMo*.6);if(gMo>.01)ln+=(vec3(n3(vWP*19.),n3(vWP*19.+7.),n3(vWP*19.+13.))-.5)*gMo*.9;normal=normalize(vR*ln)*faceDirection*(gl_FrontFacing?1.:-1.);}
 #endif`)};
-  m.customProgramCacheKey=()=>['felulet',tri,s,moha,fem,ero,dom,fade].join();return jegyez(m)}
+  m.customProgramCacheKey=()=>['felulet',tri,s,moha,fem,ero,dom,fade].join();return m}
 /** Lombkártyák az atlaszból. r: [u0,v0,szélesség,magasság] */
 export function lomb(ido,hos,{leng=.05,fade=true}={}){const t=kep('lomb'),sway=`vec3 ip=instanceMatrix[3].xyz;float hh=abs(position.y);transformed.x+=sin(uT*1.3+ip.x*.7+ip.z*.4+position.y*1.8)*hh*hh*${leng.toFixed(3)};transformed.z+=sin(uT*1.7+ip.z*.9+position.y)*hh*hh*${(leng*.7).toFixed(3)};`;
   const m=new T.MeshStandardMaterial({map:t,alphaTest:.42,side:T.DoubleSide,roughness:.72});m.onBeforeCompile=q=>{Object.assign(q.uniforms,{uT:ido,uHos:HOS});q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+sway);

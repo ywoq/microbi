@@ -4,10 +4,10 @@ import {HOS} from './diszlet.js';
 /** fű: növényzet sűrűsége (a pálya mindig 1,8-ra készül, a fokozat csak a kirajzolt darabszámot változtatja) */
 export const SURU=1.8;
 export const QUAL={
-  alacsony:{shadow:1024,grass:.3,pr:.72,aa:0,bloom:false,lite:true,lampak:3,villanas:2,para:1},
+  alacsony:{shadow:1024,grass:1,pr:.85,aa:0,smaa:true,bloom:true,lampak:5,villanas:2,para:2,felarnyek:true},
   kozepes:{shadow:2048,grass:.7,pr:1,aa:4,bloom:true,lampak:5,villanas:3,para:2},
   magas:{shadow:4096,grass:1,pr:1.5,aa:4,bloom:true,lampak:7,villanas:4,para:3},
-  ultra:{shadow:4096,grass:1.8,pr:2,aa:4,bloom:true,lampak:7,villanas:4,para:0,ultra:true}};
+  ultra:{shadow:4096,grass:1.8,pr:2,aa:4,bloom:true,lampak:7,villanas:4,para:0,smaa:true,ultra:true}};
 export const SOR=['alacsony','kozepes','magas','ultra'];
 /** Videókártya neve */
 export function kartya(R){const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'')}

@@ -36,13 +36,13 @@ export class Game{
   fokozat(){const Q=this.Q,R=this.R;this.W.fokozat(Q);this.legkor?.dispose();this.tukor?.dispose();this.legkor=this.tukor=null;this.bloom?.dispose();this.smaa?.dispose();this.comp?.dispose();
     const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:Q.aa});if(Q.ultra)rt.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);const C=this.comp=new T.EffectComposer(R,rt);C.addPass(new T.RenderPass(this.scene,this.cam));
     if(Q.ultra){C.addPass(this.legkor=new Legkor(this.cam,this.W.time));this.tukor=new Tukor()}
-    this.bloom=new T.UnrealBloomPass(new T.Vector2(256,256),.52,.55,.82);this.bloom.enabled=Q.bloom;C.addPass(this.bloom);C.addPass(new T.OutputPass());this.smaa=null;if(Q.ultra)C.addPass(this.smaa=new T.SMAAPass());C.addPass(this.grade);this.dr=1;this.resize()}
+    this.bloom=new T.UnrealBloomPass(new T.Vector2(256,256),.52,.55,.82);this.bloom.enabled=Q.bloom;C.addPass(this.bloom);C.addPass(new T.OutputPass());this.smaa=null;if(Q.smaa)C.addPass(this.smaa=new T.SMAAPass());C.addPass(this.grade);this.dr=1;this.resize()}
   /** Automatikus fokozat: tipp a kártya nevéből, aztán valódi képkockák mérése */
   async merd(){let i=SOR.indexOf(tipp(this.gpu=kartya(this.R)));const g=this.R.getContext(),px=new Uint8Array(4),ido=()=>{const t=performance.now();for(let k=0;k<3;k++){this.render();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px)}return(performance.now()-t)/3};
     for(;;i--){if(this.opt.quality!==SOR[i]||this.Q!==QUAL[SOR[i]]){this.opt.quality=SOR[i];this.Q=QUAL[SOR[i]];this.fokozat()}if(!i)break;this.cam.position.set(4,2,88);this.cam.lookAt(-2,3,70);this.render();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);await new Promise(r=>setTimeout(r,20));const ms=ido();if(ms<(i===3?13:15))break}}
   warm(){ // árnyalók előfordítása, hogy harc közben ne akadjon
     const M=['husk','reed','wisp','brute','boss'].map(t=>{const m=makeMob(t);m.root.position.set(0,0,70);this.scene.add(m.root);return m});this.fx.slash(0,1,74,0,2,GOOD);this.fx.bolt([0,3,74],[0,0,74],GOOD);this.fx.decal(0,0,74,2,GOOD,.1);this.R.compile(this.scene,this.cam);for(const m of M)this.scene.remove(m.root);this.fx.clear()}
-  resize(){const w=innerWidth,h=innerHeight,p=Math.min(devicePixelRatio||1,this.Q.pr)*this.dr;this.R.setPixelRatio(p);this.R.setSize(w,h,false);this.comp.setPixelRatio(p);this.comp.setSize(w,h);this.tukor?.setSize(w*p,h*p);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();for(const P of this.fx.pt)P.m.uniforms.ph.value=h*p*1.45;this.ui.resize(w,h)}
+  resize(){const w=innerWidth,h=innerHeight,p=this.state==='play'||this.state==='pause'||this.state==='win'||this.state==='dead'?Math.min(devicePixelRatio||1,this.Q.pr)*this.dr:Math.min(devicePixelRatio||1,Math.max(1,this.Q.pr));this.R.setPixelRatio(p);this.R.setSize(w,h,false);this.comp.setPixelRatio(p);this.comp.setSize(w,h);this.tukor?.setSize(w*p,h*p);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();for(const P of this.fx.pt)P.m.uniforms.ph.value=h*p*1.45;this.ui.resize(w,h)}
   setQuality(q){if(q==='auto'){this.opt.auto=true;this.merd().then(()=>{this.resize();this.save();this.ui.settings()});return}this.opt.auto=false;this.opt.quality=q;this.Q=QUAL[q];this.fokozat();this.save()}
   input(){
     addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.repeat)return;this.keys[e.code]=true;this.ui.key(e.code)});
@@ -51,7 +51,7 @@ export class Game{
     addEventListener('pointermove',e=>{this.mouse.x=e.clientX;this.mouse.y=e.clientY});
     c.addEventListener('pointerdown',e=>{this.mouse.x=e.clientX;this.mouse.y=e.clientY;if(this.state!=='play')return;c.setPointerCapture?.(e.pointerId);if(e.button===0){this.mouse.l=true;this.press=true}if(e.button===2)this.mouse.r=true});
     addEventListener('pointerup',e=>{if(e.button===0){this.mouse.l=false;this.tgt=null}if(e.button===2)this.mouse.r=false})}
-  async toMenu(){this.clear();if(this.def!==LEVELS[0]&&this.W.def!==LEVELS[0]){this.state='load';this.ui.loading();this.W.dispose();this.def=LEVELS[0];const t=this.W.time;this.W=new World(this.scene,this.Q,this.def);this.W.time=t;await this.W.build(this.step);this.fokozat()}this.state='menu';this.camP.set(4.2,1.9,87.6);this.camL.set(-1.8,3.5,70);this.snd.boss=false;this.snd.tMood=0;for(const k in this.menuHeroes)this.menuHeroes[k].m.root.visible=true;this.ui.menu()}
+  async toMenu(){this.clear();if(this.def!==LEVELS[0]&&this.W.def!==LEVELS[0]){this.state='load';this.ui.loading();this.W.dispose();this.def=LEVELS[0];const t=this.W.time;this.W=new World(this.scene,this.Q,this.def);this.W.time=t;await this.W.build(this.step);this.fokozat()}this.state='menu';this.resize();this.camP.set(4.2,1.9,87.6);this.camL.set(-1.8,3.5,70);this.snd.boss=false;this.snd.tMood=0;for(const k in this.menuHeroes)this.menuHeroes[k].m.root.visible=true;this.ui.menu()}
   clear(){for(const m of this.mobs)(this.scene.remove(m.b.root),m.b.sk?.dispose());for(const s of this.shots)this.scene.remove(s.o);for(const i of this.items)if(i.o)this.scene.remove(i.o);for(const o of this.orbs)this.scene.remove(o.o);if(this.P)this.scene.remove(this.P.b.root);for(const c of this.chests||[])this.scene.remove(c.o);
     this.mobs=[];this.shots=[];this.items=[];this.orbs=[];this.zones=[];this.nums=[];this.timers=[];this.chests=[];this.P=null;this.boss=null;this.fx?.clear();this.snd.hush()}
   after(s,f){this.timers.push([s,f])}
@@ -70,7 +70,7 @@ export class Game{
     this.time=0;this.stage=0;this.broken=0;this.seen={};this.run={dealt:0,taken:0,deaths:0,relics:0};this.flowT=0;this.hitstop=0;this.dying=0;this.won=false;
     const W=this.W;for(const c of W.cradles){c.dead=false;c.g.visible=true;c.bell.visible=c.ch.visible=true;c.hp=c.max=340;c.waves=0;c.act=false;c.mat.userData.u.uDis.value=0;c.guards=0}for(const l of W.lamps)if(l.chain!==undefined)l.off=false;
     if(this.gateOpen)L.stamp(this.def.gate,1);if(this.sealed)L.stamp(this.def.seal,0);this.gateOpen=false;W.gate.visible=true;W.gate.position.y=-.1;this.sealed=false;
-    this.populate();this.state='play';this.camP.set(this.P.x,0,this.P.z).add(CAM);this.camL.set(this.P.x,0,this.P.z);this.ui.hud();this.ui.objective();
+    this.populate();this.state='play';this.resize();this.camP.set(this.P.x,0,this.P.z).add(CAM);this.camL.set(this.P.x,0,this.P.z);this.ui.hud();this.ui.objective();
     this.after(.8,()=>this.snd.say(hero+'_select',{pri:2}));this.after(4.4,()=>this.snd.say(this.def.lines.intro,{pri:3,q:1}))}
   populate(){
     const C=(x,z,list,lvl)=>{for(const[t,n]of list)for(let i=0;i<Math.max(1,Math.round(n*this.D.count));i++){const a=rand(TAU),r=rand(.5,3.6),p=L.nearest(x+Math.cos(a)*r,z+Math.sin(a)*r);if(p)this.spawn(t,p[0],p[1],lvl)}};
@@ -333,12 +333,12 @@ export class Game{
     if(Math.random()<dt*22)this.fx.p({x:rand(-9,9),y:rand(.2,4),z:rand(64,82),vx:rand(-.3,.3),vy:rand(0,.35),vz:rand(-.2,.2),c:Math.random()<.55?0xffb060:0x7fe8d8,l:rand(3,6),s:.05,g:-.02});if(on&&s)this.W.fxL[0].userData={t:.2,T:.2,k:16},this.W.fxL[0].color.set(HEROES[s].col),this.W.fxL[0].position.set({w:-1.6,s:.5,r:2.5}[s]+1,3.2,80),this.W.fxL[0].distance=9;
     const u=this.grade.uniforms;u.hurt.value=u.dark.value=u.ab.value=0;this.tick(dt,0,76)}
   render(){this.grade.uniforms.t.value=this.t%7;const W=this.W;if(this.tukor){const u=W.wm.uniforms,L=this.legkor;for(let i=0;i<6;i++){L.lp.value[i].copy(u.lp.value[i]);L.lc.value[i].copy(u.lc.value[i])}for(const P of this.fx.pt)P.m.uniforms.ph.value*=.5;this.tukor.render(this.R,this.scene,this.cam,[W.viz,W.ground]);for(const P of this.fx.pt)P.m.uniforms.ph.value*=2}
-    if(this.Q.lite){this.R.shadowMap.autoUpdate=false;this.R.shadowMap.needsUpdate=(this.kf=(this.kf||0)+1)%2===0}else this.R.shadowMap.autoUpdate=true;this.comp.render()}
+    if(this.Q.felarnyek){this.R.shadowMap.autoUpdate=false;this.R.shadowMap.needsUpdate=(this.kf=(this.kf||0)+1)%2===0}else this.R.shadowMap.autoUpdate=true;this.comp.render()}
   /** Változó felbontás: ha a gép nem bírja, előbb a felbontás csökken, aztán (automatikus módban) a fokozat */
-  tempo(raw){if(raw>.25||document.hidden)return;const S=this.tm||(this.tm={n:0,s:0,jo:0,var:0,plafon:1});S.n++;S.s+=raw;if(S.s<1.2)return;const a=S.s/S.n,L=this.Q.lite,H=L?.029:.0225,alja=L?.76:.6;S.n=S.s=0;if(S.var-->0)return;
+  tempo(raw){if(raw>.25||document.hidden)return;const S=this.tm||(this.tm={n:0,s:0,jo:0,var:0,plafon:1});S.n++;S.s+=raw;if(S.s<1.2)return;const a=S.s/S.n,L=this.Q.felarnyek,H=L?.045:.0225,alja=L?.82:.6;S.n=S.s=0;if(S.var-->0)return;
     if(a>H){S.jo=0;if(this.dr>alja+.01){if(S.fel)S.plafon=this.dr-.01;S.fel=0;this.dr=Math.max(alja,this.dr*(a>.034?.8:.9));S.var=1;this.resize()}else if(this.opt.auto&&a>.027&&this.opt.quality!=='alacsony'&&(S.rossz=(S.rossz||0)+1)>2){S.rossz=0;this.opt.quality=SOR[SOR.indexOf(this.opt.quality)-1];this.Q=QUAL[this.opt.quality];this.fokozat();S.var=3;S.plafon=1;this.save();this.ui.toast('A grafikát a gépedhez igazítottam')}}
-    else{S.rossz=0;if(a<(L?.024:.0178)&&this.dr<S.plafon&&++S.jo>4){S.jo=0;S.fel=1;this.dr=Math.min(S.plafon,this.dr+.08);S.var=1;this.resize()}}}
+    else{S.rossz=0;if(a<(L?.034:.0178)&&this.dr<S.plafon&&++S.jo>4){S.jo=0;S.fel=1;this.dr=Math.min(S.plafon,this.dr+.08);S.var=1;this.resize()}}}
   loop(){let last=performance.now();const f=n=>{requestAnimationFrame(f);let dt=Math.min(.05,(n-last)/1000);const raw=(n-last)/1000;last=n;if(this.hold)return;
-      if(this.state==='play'||this.state==='menu')this.tempo(raw);
+      if(this.state==='play')this.tempo(raw);
       this.update(dt);this.render()};requestAnimationFrame(f)}
 }

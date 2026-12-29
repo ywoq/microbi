@@ -1,7 +1,7 @@
 // A világ felépítése: terep, víz, romok, növényzet, fények
 import * as T from '../vendor/three.bundle.js';
 import {cobble,mud,brick,bark,glow} from './textures.js';
-import {forma,TIPS,kepek,kep,felulet,lomb,lap,harang,HOS,jegyez,konnyu} from './diszlet.js';
+import {forma,TIPS,kepek,kep,felulet,lomb,lap,harang,HOS} from './diszlet.js';
 import {lang,langAnyag} from './liderc.js';
 import {TUK,SURU} from './latvany.js';
 import {use,land,stone,terem,obstacles,buildGrid,prune,stamp,B} from './level.js';
@@ -53,13 +53,9 @@ float pud=smoothstep(.58,.68,nn(vW*.32)*.7+nn(vW*1.1)*.3)*mix(1.,mix(b.a,1.-b.a*
       .replace('#include <opaque_fragment>','if(uR>0.&&gW>.01){vec4 q=mR*vec4(vW.x,-.22,vW.y,1.);vec3 rf=min(texture2D(tR,q.xy/q.w+gRn*.016*clamp(dot(normal,normalize(vViewPosition))*1.3-.15,0.,1.)).rgb,vec3(2.5));outgoingLight=mix(outgoingLight,outgoingLight*.55+rf*(.4+.5*pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.)),smoothstep(.15,.8,gW));}\n#include <opaque_fragment>')
       .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vec3(1.,.36,.08)*gE*(.05+max(0.,uG-.85)*1.1);')
       .replace('#include <normal_fragment_maps>',`vec3 n1=texture2D(normalMap,vW*.17).xyz*2.-1.,n2=texture2D(nrmB,vW*.135).xyz*2.-1.;vec3 n3_=texture2D(tKn,vW*.27+gO).xyz*2.-1.;n2=mix(n2,vec3(n3_.xy*.85+vec2(gN.x,-gN.y)*.95,1.),gS);vec3 nm=mix(n1,n2,gM);nm.xy*=mix(1.1,0.,smoothstep(.15,.7,gW));
-#ifdef LITE
-gRn=vec2(0.);
-#else
 gRn=vec2(nn(vW*1.9+uT*.5),nn(vW*1.9-uT*.4+7.))-.5;nm.xy+=gW*.05*gRn;
-#endif
 normal=normalize((viewMatrix*vec4(normalize(vec3(nm.x,nm.z*1.0,-nm.y)),0.)).xyz*mix(.75,1.,gW)+normal*(.25-.25*gW));`)};
-    jegyez(m);const t=new T.Mesh(g,m);t.receiveShadow=true;this.s.add(t);this.ground=t}
+    const t=new T.Mesh(g,m);t.receiveShadow=true;this.s.add(t);this.ground=t}
   water(){
     const W=256,H=Math.round(W*(B.z1-B.z0+30)/(B.x1-B.x0+30)),d=new Uint8Array(W*H*4),x0=B.x0-15,z0=B.z0-15,w=B.x1-B.x0+30,h=B.z1-B.z0+30;
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=clamp((land(x0+(i+.5)/W*w,z0+(j+.5)/H*h)+7)/9)*255;d.set([v,v,v,255],(j*W+i)*4)}
@@ -70,11 +66,7 @@ normal=normalize((viewMatrix*vec4(normalize(vec3(nm.x,nm.z*1.0,-nm.y)),0.)).xyz*
       fragmentShader:`varying vec3 w;uniform float t;uniform sampler2D sd;uniform vec4 bb;uniform vec3 fogC,moon,lp[6],lc[6];uniform sampler2D tR;uniform mat4 mR;uniform float uR;
 float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float W(vec2 p){
-#ifdef LITE
-return n(p*.7+vec2(t*.16,t*.1))*.9;
-#endif
-return n(p*.55+vec2(t*.16,t*.1))*.6+n(p*1.35-vec2(t*.24,-t*.13))*.3+n(p*3.1+vec2(t*.3,-t*.34))*.12;}
+float W(vec2 p){return n(p*.55+vec2(t*.16,t*.1))*.6+n(p*1.35-vec2(t*.24,-t*.13))*.3+n(p*3.1+vec2(t*.3,-t*.34))*.12;}
 void main(){vec2 p=w.xz;float e=.12,a=W(p),dx=W(p+vec2(e,0.))-a,dz=W(p+vec2(0.,e))-a;vec3 N=normalize(vec3(-dx*1.5,1.,-dz*1.5)),V=normalize(cameraPosition-w);
 vec2 uv=(p-bb.xy)/bb.zw;float s=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?-7.:texture2D(sd,uv).r*9.-7.;
 float F=pow(1.-max(dot(N,V),0.),4.);vec3 R=reflect(-V,N);float cl=n(R.xz*3.+t*.02)*.6+n(R.xz*7.)*.4;
@@ -86,7 +78,7 @@ float f=smoothstep(-.95,-.15,s+a*.55-.25)*(.5+.5*sin(s*9.-t*1.3+a*7.));c+=vec3(.
 float lk=smoothstep(.5,.62,n(p*.21+3.)*.55+n(p*.9)*.3+n(p*3.)*.15+smoothstep(-5.,-.4,s)*.16-smoothstep(-.5,.2,s)*.3),lz=smoothstep(.3,.55,n(p*7.+a)*.6+n(p*17.)*.4);c=mix(c,mix(vec3(.012,.035,.012),vec3(.07,.12,.035),n(p*13.))*(.55+.5*max(dot(N,moon),0.)),lk*lz*.9);float D=length(cameraPosition-w),fg=1.-exp(-D*D*.0165*.0165);gl_FragColor=vec4(mix(c,fogC,fg),mix(.96,.72,smoothstep(-1.2,.1,s)));
 #include <colorspace_fragment>
 }`});
-    jegyez(m);const q=this.viz=new T.Mesh(g,m);q.position.set(0,-.3,-5);q.renderOrder=1;this.s.add(q)}
+    const q=this.viz=new T.Mesh(g,m);q.position.set(0,-.3,-5);q.renderOrder=1;this.s.add(q)}
   // Falak: egyenként elhelyezett, kissé elmozdult kövek
   wall(x0,z0,x1,z1,h,o={}){
     const L=hyp(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=-Math.atan2(uz,ux),bh=.52,r=this.r,sd=r()*99;
@@ -118,7 +110,7 @@ float lk=smoothstep(.5,.62,n(p*.21+3.)*.55+n(p*.9)*.3+n(p*3.)*.15+smoothstep(-5.
   cradleStones(){const r=this.r;for(const c of this.def.chains){for(let k=0;k<13;k++){const a=k*TAU/13;this.bricks.push([c.x+Math.cos(a)*1.85,.0,c.z+Math.sin(a)*1.85,-a+Math.PI/2,0,.92,.3,.8,.85+r()*.4])}for(let k=0;k<6;k++){const a=k*TAU/6;this.bricks.push([c.x+Math.cos(a)*.85,.06,c.z+Math.sin(a)*.85,-a+Math.PI/2,0,.98,.3,1.0,.8+r()*.4])}
       for(let k=0;k<3;k++){const a=k*TAU/3+.5;for(let j=0;j<6;j++){const q=1.86-j*.075,w=.74-j*.082;this.bricks.push([c.x+Math.cos(a)*q,.3+j*.58,c.z+Math.sin(a)*q,-a+(r()-.5)*.08,.1,w,.62,w,.8+r()*.35])}}}}
   /** Fokozat alkalmazása futás közben */
-  fokozat(Q){this.Q=Q;konnyu(!!Q.lite);const k=Q.grass/SURU;for(const m of this.zold||[])m.count=Math.ceil(m.userData.n*k);this.pool.forEach((l,i)=>l.visible=i<Q.lampak);this.fxL.forEach((l,i)=>l.visible=i<Q.villanas);this.paraL.forEach((m,i)=>m.visible=i<Q.para);
+  fokozat(Q){this.Q=Q;const k=Q.grass/SURU;for(const m of this.zold||[])m.count=Math.ceil(m.userData.n*k);this.pool.forEach((l,i)=>l.visible=i<Q.lampak);this.fxL.forEach((l,i)=>l.visible=i<Q.villanas);this.paraL.forEach((m,i)=>m.visible=i<Q.para);
     const s=this.sun.shadow;if(s.mapSize.x!==Q.shadow){s.mapSize.setScalar(Q.shadow);s.map?.dispose();s.map=null}for(const m of this.lombM)if(m.alphaToCoverage!==(Q.aa>0)){m.alphaToCoverage=Q.aa>0;m.needsUpdate=true}}
   ritkit(L){for(const m of L){m.userData.n=m.count;(this.zold||(this.zold=[])).push(m)}return L}
   props(){
