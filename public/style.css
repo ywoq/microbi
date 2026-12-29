@@ -47,3 +47,5 @@ button:hover{color:#ffd9a0}button:focus-visible,input:focus-visible{outline:2px 
 @media(max-height:760px){#hinfo li span{display:none}#hinfo ul{gap:7px}.ves{width:108px;height:108px}.cell{width:56px;height:56px}#sub{bottom:158px}}
 @media(max-width:900px){#hinfo{display:none}#heroes button{min-width:0;padding:10px}#heroes b{font-size:20px}.foot{gap:6px}.big{font-size:21px;padding:12px 24px}#side{display:none}#dock{scale:.72;transform-origin:bottom left}#map{width:120px;height:120px}}
 @media(prefers-reduced-motion:reduce){#pts,.slot.rdy{animation:none}}
+
+#setb .seg{flex-wrap:wrap;justify-content:flex-end}#setb .row{gap:14px}.mid2:has(#setb){min-width:min(610px,94vw)}#setb .gr{margin:-4px 0 0;text-align:right;opacity:.75;font-size:15px}
